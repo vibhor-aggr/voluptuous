@@ -1274,13 +1274,14 @@ class SomeOf(_WithSubValidators):
         if self.min_valid <= passed_count <= self.max_valid:
             return v
 
-        msg = self.msg
-        if not msg:
-            msg = ', '.join(map(str, errors))
-
         if passed_count > self.max_valid:
-            raise TooManyValid(msg)
-        raise NotEnoughValid(msg)
+            # The errors of the validators that failed do not explain this one
+            raise TooManyValid(
+                self.msg
+                or gettext('%s validators passed, expected at most %s')
+                % (passed_count, self.max_valid)
+            )
+        raise NotEnoughValid(self.msg or ', '.join(map(str, errors)))
 
     def __repr__(self):
         return 'SomeOf(min_valid=%s, validators=[%s], max_valid=%s, msg=%r)' % (

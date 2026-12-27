@@ -1979,6 +1979,23 @@ def test_SomeOf_max_validation():
         validator('Aa1')
 
 
+def test_SomeOf_max_validation_default_message():
+    validator = SomeOf(
+        max_valid=1,
+        validators=[
+            Match(r'.*[A-Z]', 'no uppercase letters'),
+            Match(r'.*[a-z]', 'no lowercase letters'),
+            Match(r'.*[0-9]', 'no numbers'),
+        ],
+    )
+
+    validator('A')
+    with raises(TooManyValid, '2 validators passed, expected at most 1'):
+        validator('Aa')
+    with raises(TooManyValid, '3 validators passed, expected at most 1'):
+        validator('Aa1')
+
+
 def test_self_validation():
     schema = Schema({"number": int, "follow": Self})
     with raises(MultipleInvalid):
